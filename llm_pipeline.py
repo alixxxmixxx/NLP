@@ -22,11 +22,7 @@ class LLMPipeline:
             
             # Preference order
             preferred = [
-                "models/gemini-1.5-flash",
-                "models/gemini-2.0-flash",
-                "models/gemini-flash-latest",
-                "models/gemini-1.5-pro",
-                "models/gemini-pro-latest"
+                "models/gemini-2.5-flash-lite",
             ]
             
             for p in preferred:
@@ -60,7 +56,7 @@ CATEGORY:"""
     @retry(
         retry=retry_if_exception_type(errors.APIError),
         wait=wait_exponential(multiplier=2, min=4, max=60),
-        stop=stop_after_attempt(10)
+        stop=stop_after_attempt(5)
     )
     def query_gemini_with_retry(self, prompt):
         """Calls Gemini API with resilient exponential backoff for 429 Rate Limit Errors."""
@@ -80,7 +76,7 @@ CATEGORY:"""
         try:
             prediction = self.query_gemini_with_retry(prompt)
         except Exception as e:
-            print(f"Failed to process ticket after retries due to: {e}")
+            print(f"Failed to process ticket after retries: {str(e)}")
             prediction = "ERROR"
             
         # Optional: try to match the prediction exactly to label_names
